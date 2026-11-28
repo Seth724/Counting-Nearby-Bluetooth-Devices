@@ -294,8 +294,12 @@ On the **scanner**: home > **Export data (CSV)**.
   the laptop.
 - **Share CSVs** sends both files to Google Drive, Gmail, Quick Share and similar apps.
 
-Each export contains **every** attempt recorded on the device, including practice, interrupted and
-failed runs. Copy the **latest** export's two files into `data\raw\`.
+Each export contains **every** attempt recorded on that scanner, including practice, interrupted
+and failed runs. Keep each participant/scanner export separate: create a descriptive folder under
+`data\raw\` (for example `data\raw\seth-honor-eln2-l29-android16\`) and put that scanner's
+latest `runs.csv` and `observations.csv` there unchanged. Add a `device-details.md` file with
+the scanner model and Android version, advertiser models and their A/B mapping (if known), and
+hardware-check results. Never overwrite another participant's folder.
 
 ---
 
@@ -311,10 +315,11 @@ python -m venv .venv
 Every time:
 
 ```powershell
-.venv\Scripts\python analysis\analyze.py data\raw --out results
+.venv\Scripts\python analysis\analyze.py data\raw\seth-honor-eln2-l29-android16 --out results\seth-honor-eln2-l29-android16
 ```
 
-Open `results\summary.md` first. It contains:
+Replace the dataset folder and matching output folder for each participant. Open that output
+folder's `summary.md` first. It contains:
 
 | File | Contents |
 |---|---|

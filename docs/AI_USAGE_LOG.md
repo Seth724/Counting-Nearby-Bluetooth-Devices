@@ -74,13 +74,10 @@ Please open them and check that the code matches; they also work as report refer
 
 | Date | Device (model) | Android version | Check | Result | Who |
 |---|---|---|---|---|---|
-| | Samsung Galaxy Tab S6 Lite | | Check this device: TEST ADVERTISING | | |
-| | Samsung Galaxy A03 Core | | Check this device: TEST ADVERTISING | | |
-| | ZTE Blade A54 | | Check this device: TEST ADVERTISING | | |
-| | Scanner + 1 advertiser | | Practice 1: count stays 1 while packets rise | | |
-| | Scanner + 2 advertisers | | Practice 2: count 2, codes match | | |
-| | Scanner | | Export: files appear in Download/BLECount | | |
-| | Laptop | | `analyze.py` on real export | | |
+| 2026-11-24 | HONOR ELN2-L29 (scanner) | 16 (API 36) | 25 attempts recorded; latest export analyzed | 18/18 formal conditions included; scanner received A and B labels | Seth |
+| 2026-11-24 | Samsung SM-E055F (advertiser B) | 16 (API 36) | Device capability screenshot | Bluetooth LE and Android multi-advertising support shown; individual TEST ADVERTISING result not captured | Seth |
+| 2026-11-24 | Samsung SM-S938B (advertiser A) | 17 (API 37) | Device capability screenshot | Bluetooth LE and Android multi-advertising support shown; individual TEST ADVERTISING result not captured | Seth |
+| 2026-11-28 | Laptop | Windows; Python 3.11 | Analyze Seth's scanner export | 18/18 planned conditions; 7 attempts excluded (6 practice, 1 duplicate); summary and four plots generated | Seth |
 
 ## 5. Changes we made to the generated code (fill in)
 
