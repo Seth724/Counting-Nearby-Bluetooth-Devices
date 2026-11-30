@@ -77,6 +77,24 @@ n_runs_heard < n_runs means the advertiser was not heard in some runs; their RSS
 | LOW_LATENCY | 5 | B | 3 | 3 | -83.68 | 0.63 | 40.00 | 2.65 | 2054.67 |
 
 
+## How fast each advertiser was first heard (per run and advertiser, all distances)
+
+| scan_mode | advertiser_runs | heard_within_60s | median_first_heard_s | max_first_heard_s | first_heard_after_10s | first_heard_after_30s |
+|---|---|---|---|---|---|---|
+| LOW_POWER | 18 | 18 | 0.79 | 8.99 | 0 | 0 |
+| LOW_LATENCY | 18 | 18 | 1.19 | 5.53 | 0 | 0 |
+
+
+## Time between packets from the same advertiser (events < 100 ms apart merged)
+
+Advertisers send about one event per second, so a gap near 1 s means nothing was missed.
+
+| scan_mode | n_gaps | median_gap_s | p90_gap_s | max_gap_s | share_gaps_under_1_5s |
+|---|---|---|---|---|---|
+| LOW_POWER | 446 | 2.05 | 4.10 | 10.20 | 0.37 |
+| LOW_LATENCY | 639 | 1.03 | 3.10 | 9.18 | 0.74 |
+
+
 ## Data-quality notes
 
 - Advertising settings constant in all included runs: mode LOW_POWER, TX power MEDIUM.
@@ -101,3 +119,5 @@ n_runs_heard < n_runs means the advertiser was not heard in some runs; their RSS
 - `fig2_abs_error_by_checkpoint.png`
 - `fig3_rssi_by_distance.png`
 - `fig4_packets_by_distance.png`
+- `fig5_first_heard_by_distance.png`
+- `fig6_packet_timeline.png`

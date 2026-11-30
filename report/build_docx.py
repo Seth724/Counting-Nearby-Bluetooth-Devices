@@ -46,8 +46,8 @@ FIG_WIDTH = Inches(3.3)
 
 # Column widths (twips) for the three tables; each list sums to the column width.
 TABLE_WIDTHS = {
-    "counts": [760, 1020, 900, 620, 950, 950],
-    "detect": [2900, 1050, 1250],
+    "counts": [800, 980, 900, 560, 880, 880],
+    "detect": [1880, 780, 780, 780, 780],
     "pkg": [1600, 3600],
 }
 

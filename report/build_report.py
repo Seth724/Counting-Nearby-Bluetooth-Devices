@@ -4,7 +4,8 @@ Usage (from the project folder, after `python analysis/analyze.py data/raw --out
 
     .venv\\Scripts\\python report\\build_report.py
 
-Edit the text in report/report_template.html. The two tables are filled in from results/*.csv
+Edit the text in report/report_template.html. The two tables are filled in from results/*.csv (set 1) and
+results/seth-honor-eln2-l29-android16/*.csv (set 2)
 at the <!--TABLE:...--> markers, so their numbers always match the analysis. The output is
 report/report.html (generated, do not edit) and report/Group4_BLE_Count_Report.pdf.
 """
@@ -31,36 +32,46 @@ MODES = ("LOW_POWER", "LOW_LATENCY")
 MODE_LABELS = {"LOW_POWER": "Low power", "LOW_LATENCY": "Low latency"}
 
 
+RESULTS2 = RESULTS / "seth-honor-eln2-l29-android16"  # device set 2 (HONOR scanner)
+SET_DIRS = {1: RESULTS, 2: RESULTS2}
+SET_NAMES = {1: "Set 1: Tab S6 Lite", 2: "Set 2: HONOR"}
+SHORT = {"LOW_POWER": "LP", "LOW_LATENCY": "LL"}
+
+
 def _mean_sd(mean: float, sd: float) -> str:
     return f"{mean:.2f} ({sd:.2f})"
 
 
+def _count_row(label: str, g: pd.DataFrame, pooled: bool) -> str:
+    at = {int(r.checkpoint_s): r for r in g.itertuples()}
+    c10, c30, c60 = at[10], at[30], at[60]
+    per_run = str(c10.counts_per_run).split()
+    # nine numbers do not fit: say how many runs were right instead
+    runs_cell = f"{per_run.count('2')}/{len(per_run)} correct" if pooled else " ".join(per_run)
+    cls = ' class="pooled"' if pooled else ""
+    return (f"<tr{cls}><td>{label}</td>"
+            f"<td>{_mean_sd(c10.mean_count, c10.sd_count)}</td>"
+            f"<td class=\"runs\">{runs_cell}</td>"
+            f"<td>{c10.mean_abs_error:.2f}</td>"
+            f"<td>{_mean_sd(c30.mean_count, c30.sd_count)}</td>"
+            f"<td>{_mean_sd(c60.mean_count, c60.sd_count)}</td></tr>")
+
+
 def counts_table() -> str:
+    """Set 1 per distance (where the errors are); set 2 pooled per mode (every run counted 2)."""
     by_dist = pd.read_csv(RESULTS / "count_summary.csv")
     pooled = pd.read_csv(RESULTS / "count_summary_by_mode.csv")
+    pooled2 = pd.read_csv(RESULTS2 / "count_summary_by_mode.csv")
     rows = []
     for mode in MODES:
-        rows.append(f"<tr class=\"group\"><td colspan=\"6\">{MODE_LABELS[mode]} scanning</td></tr>")
-        groups = [(f"{d} m", by_dist[(by_dist.scan_mode == mode) & (by_dist.distance_m == d)])
-                  for d in sorted(by_dist.distance_m.unique())]
-        groups.append(("all", pooled[pooled.scan_mode == mode]))
-        for dist, g in groups:
-            at = {int(r.checkpoint_s): r for r in g.itertuples()}
-            c10, c30, c60 = at[10], at[30], at[60]
-            per_run = str(c10.counts_per_run).split()
-            if dist == "all":  # nine numbers do not fit: say how many runs were right instead
-                runs_cell = f"{per_run.count('2')}/{len(per_run)} correct"
-            else:
-                runs_cell = " ".join(per_run)
-            cls = ' class="pooled"' if dist == "all" else ""
-            rows.append(
-                f"<tr{cls}><td>{dist}</td>"
-                f"<td>{_mean_sd(c10.mean_count, c10.sd_count)}</td>"
-                f"<td class=\"runs\">{runs_cell}</td>"
-                f"<td>{c10.mean_abs_error:.2f}</td>"
-                f"<td>{_mean_sd(c30.mean_count, c30.sd_count)}</td>"
-                f"<td>{_mean_sd(c60.mean_count, c60.sd_count)}</td></tr>"
-            )
+        rows.append(f"<tr class=\"group\"><td colspan=\"6\">Set 1 (Tab S6 Lite), {MODE_LABELS[mode].lower()} "
+                    f"scanning</td></tr>")
+        for d in sorted(by_dist.distance_m.unique()):
+            rows.append(_count_row(f"{d} m", by_dist[(by_dist.scan_mode == mode) & (by_dist.distance_m == d)], False))
+        rows.append(_count_row("all", pooled[pooled.scan_mode == mode], True))
+    rows.append("<tr class=\"group\"><td colspan=\"6\">Set 2 (HONOR ELN2-L29), all distances</td></tr>")
+    for mode in MODES:
+        rows.append(_count_row(f"{SHORT[mode]} all", pooled2[pooled2.scan_mode == mode], True))
     head = ("<thead><tr><th rowspan=\"2\">Distance</th>"
             "<th colspan=\"3\">After 10 s</th><th>After 30 s</th><th>After 60 s</th></tr>"
             "<tr><th>mean (SD)</th><th>per run</th><th>MAE</th><th>mean (SD)</th><th>mean (SD)</th></tr></thead>")
@@ -74,28 +85,35 @@ def _soft_breaks(html: str) -> str:
 
 
 def detection_table() -> str:
-    det = pd.read_csv(RESULTS / "detection_time_summary.csv").set_index("scan_mode")
-    gaps = pd.read_csv(RESULTS / "packet_gap_summary.csv").set_index("scan_mode")
-    per_adv = pd.read_csv(RESULTS / "rssi_per_run.csv")
-    pk = per_adv.groupby("scan_mode")["n_packets"].agg(["mean", "std", "min", "max"])
+    """Detection and packet statistics: device set x scan mode."""
+    cols = [(k, m) for k in SET_DIRS for m in MODES]
+    det, gaps, pk, ok10 = {}, {}, {}, {}
+    for k, d in SET_DIRS.items():
+        det[k] = pd.read_csv(d / "detection_time_summary.csv").set_index("scan_mode")
+        gaps[k] = pd.read_csv(d / "packet_gap_summary.csv").set_index("scan_mode")
+        per_adv = pd.read_csv(d / "rssi_per_run.csv")
+        pk[k] = per_adv.groupby("scan_mode")["n_packets"].agg(["mean", "std", "min", "max"])
+        c = pd.read_csv(d / "count_summary_by_mode.csv")
+        ok10[k] = {r.scan_mode: str(r.counts_per_run).split() for r in c[c.checkpoint_s == 10].itertuples()}
 
     def row(name: str, fn) -> str:
-        return f"<tr><td class=\"metric\">{name}</td>" + "".join(f"<td>{fn(m)}</td>" for m in MODES) + "</tr>"
+        return f"<tr><td class=\"metric\">{name}</td>" + "".join(f"<td>{fn(k, m)}</td>" for k, m in cols) + "</tr>"
 
     rows = [
-        row("Packets per advertiser per run, mean (SD)",
-            lambda m: f"{pk.loc[m, 'mean']:.1f} ({pk.loc[m, 'std']:.1f})"),
-        row("&nbsp;&nbsp;range", lambda m: f"{pk.loc[m, 'min']:.0f}&ndash;{pk.loc[m, 'max']:.0f}"),
-        row("First heard: median / slowest (s)",
-            lambda m: f"{det.loc[m, 'median_first_heard_s']:.2f} / {det.loc[m, 'max_first_heard_s']:.2f}"),
-        row("Not yet heard at 10 s / 30 s",
-            lambda m: f"{det.loc[m, 'first_heard_after_10s']} / {det.loc[m, 'first_heard_after_30s']} "
-                      f"of {det.loc[m, 'advertiser_runs']}"),
-        row("Gap between packets: median / 90th pct. (s)",
-            lambda m: f"{gaps.loc[m, 'median_gap_s']:.2f} / {gaps.loc[m, 'p90_gap_s']:.2f}"),
-        row("Gaps shorter than 1.5 s", lambda m: f"{gaps.loc[m, 'share_gaps_under_1_5s'] * 100:.0f}%"),
+        row("Runs counting 2 at 10 s", lambda k, m: f"{ok10[k][m].count('2')}/{len(ok10[k][m])}"),
+        row("Packets per adv.-run, mean (SD)",
+            lambda k, m: f"{pk[k].loc[m, 'mean']:.1f} ({pk[k].loc[m, 'std']:.1f})"),
+        row("&nbsp;&nbsp;range", lambda k, m: f"{pk[k].loc[m, 'min']:.0f}&ndash;{pk[k].loc[m, 'max']:.0f}"),
+        row("First heard, median (s)", lambda k, m: f"{det[k].loc[m, 'median_first_heard_s']:.2f}"),
+        row("First heard, slowest (s)", lambda k, m: f"{det[k].loc[m, 'max_first_heard_s']:.2f}"),
+        row("Not heard by 10 s (of 18)", lambda k, m: f"{det[k].loc[m, 'first_heard_after_10s']}"),
+        row("Gap, median (s)", lambda k, m: f"{gaps[k].loc[m, 'median_gap_s']:.2f}"),
+        row("Gap, 90th percentile (s)", lambda k, m: f"{gaps[k].loc[m, 'p90_gap_s']:.2f}"),
+        row("Gaps shorter than 1.5 s", lambda k, m: f"{gaps[k].loc[m, 'share_gaps_under_1_5s'] * 100:.0f}%"),
     ]
-    head = "<thead><tr><th></th>" + "".join(f"<th>{MODE_LABELS[m]}</th>" for m in MODES) + "</tr></thead>"
+    head = ("<thead><tr><th rowspan=\"2\"></th>"
+            + "".join(f"<th colspan=\"2\">{SET_NAMES[k]}</th>" for k in SET_DIRS) + "</tr><tr>"
+            + "".join(f"<th>{SHORT[m]}</th>" for _, m in cols) + "</tr></thead>")
     return f"<table class=\"data detect\">{head}<tbody>{''.join(rows)}</tbody></table>"
 
 
