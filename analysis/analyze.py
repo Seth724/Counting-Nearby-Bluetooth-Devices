@@ -261,6 +261,64 @@ def summarise_rssi(per_run_rssi: pd.DataFrame) -> pd.DataFrame:
     return _sort(summary, by)
 
 
+def detection_summary(per_run_rssi: pd.DataFrame) -> pd.DataFrame:
+    """How quickly each advertiser was first heard, per scan mode (all distances together).
+
+    One value per (run, advertiser). 'after 10 s' means the 10 s checkpoint missed it.
+    """
+    rows = []
+    for mode in MODES:
+        sub = per_run_rssi[per_run_rssi["scan_mode"] == mode]
+        heard_s = sub["first_heard_ms"].dropna() / 1000
+        rows.append({
+            "scan_mode": mode,
+            "advertiser_runs": len(sub),
+            "heard_within_60s": len(heard_s),
+            "median_first_heard_s": heard_s.median(),
+            "max_first_heard_s": heard_s.max(),
+            "first_heard_after_10s": int((heard_s > 10).sum()),
+            "first_heard_after_30s": int((heard_s > 30).sum()),
+        })
+    return pd.DataFrame(rows)
+
+
+# Packets from one advertiser closer together than this are copies of ONE advertising event
+# (the scanner sometimes reports the same event twice, a few ms apart).
+EVENT_MERGE_MS = 100
+
+
+def packet_gaps(included: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
+    """Time between consecutive advertising events heard from the same advertiser in a run.
+
+    With ~1 s advertising, gaps of ~1 s mean the scanner heard every event; longer gaps show
+    when the scanner was not listening (low-power scan windows) or packets were lost.
+    """
+    window = obs[obs["run_id"].isin(included["run_id"]) & (obs["elapsed_ms"] <= RUN_DURATION_MS)]
+    rows = []
+    for (run_id, _token), group in window.groupby(["run_id", "hashed_token"]):
+        times = np.sort(group["elapsed_ms"].to_numpy())
+        gaps = np.diff(times)
+        for gap in gaps[gaps >= EVENT_MERGE_MS]:
+            rows.append({"run_id": run_id, "label": group["label"].iloc[0], "gap_ms": int(gap)})
+    gaps_df = pd.DataFrame(rows, columns=["run_id", "label", "gap_ms"])
+    return gaps_df.merge(included[["run_id", "scan_mode", "distance_m"]], on="run_id", how="left")
+
+
+def summarise_gaps(gaps: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for mode in MODES:
+        g = gaps.loc[gaps["scan_mode"] == mode, "gap_ms"] / 1000
+        rows.append({
+            "scan_mode": mode,
+            "n_gaps": len(g),
+            "median_gap_s": g.median(),
+            "p90_gap_s": g.quantile(0.9) if len(g) else np.nan,
+            "max_gap_s": g.max(),
+            "share_gaps_under_1_5s": (g < 1.5).mean() if len(g) else np.nan,
+        })
+    return pd.DataFrame(rows)
+
+
 def _sort(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     df = df.copy()
     if "scan_mode" in df:
@@ -350,7 +408,12 @@ def write_summary(out: Path, ctx: dict) -> None:
               to_markdown(ctx["pooled_summary"]), "",
               "## RSSI and packets per advertiser (run means first, then across runs)", "",
               "n_runs_heard < n_runs means the advertiser was not heard in some runs; their RSSI is missing.", "",
-              to_markdown(ctx["rssi_summary"]), ""]
+              to_markdown(ctx["rssi_summary"]), "",
+              "## How fast each advertiser was first heard (per run and advertiser, all distances)", "",
+              to_markdown(ctx["detection_summary"]), "",
+              f"## Time between packets from the same advertiser (events < {EVENT_MERGE_MS} ms apart merged)", "",
+              "Advertisers send about one event per second, so a gap near 1 s means nothing was missed.", "",
+              to_markdown(ctx["gap_summary"]), ""]
     lines += ["## Data-quality notes", ""] + [f"- {n}" for n in ctx["quality"]] + [""]
     if not ctx["mismatches"].empty:
         lines += ["## Count mismatches between app export and this script", "",
@@ -371,6 +434,9 @@ def run_analysis(data_dir: Path, out: Path, make_figures: bool = True) -> dict:
     pooled_summary = summarise_counts(per_run, ["scan_mode", "checkpoint_s"])
     rssi_runs = rssi_per_run(included, obs)
     rssi_summary = summarise_rssi(rssi_runs)
+    detections = detection_summary(rssi_runs)
+    gaps = packet_gaps(included, obs)
+    gap_summary = summarise_gaps(gaps)
     mismatches = cross_check(per_run)
     if not mismatches.empty:
         warnings.append(f"{len(mismatches)} checkpoint count(s) differ between the app export and this script "
@@ -382,18 +448,22 @@ def run_analysis(data_dir: Path, out: Path, make_figures: bool = True) -> dict:
     pooled_summary.to_csv(out / "count_summary_by_mode.csv", index=False)
     rssi_runs.to_csv(out / "rssi_per_run.csv", index=False)
     rssi_summary.to_csv(out / "rssi_summary.csv", index=False)
+    detections.to_csv(out / "detection_time_summary.csv", index=False)
+    gaps.to_csv(out / "packet_gaps.csv", index=False)
+    gap_summary.to_csv(out / "packet_gap_summary.csv", index=False)
     excluded.to_csv(out / "excluded_attempts.csv", index=False)
     pd.DataFrame(missing, columns=["scan_mode", "distance_m", "repetition"]).to_csv(out / "missing_runs.csv", index=False)
 
     figures: list[str] = []
     if make_figures and not per_run.empty:
         from plots import make_all_figures  # imported here so the tests can run without matplotlib
-        figures = make_all_figures(per_run, count_summary, rssi_runs, out)
+        figures = make_all_figures(per_run, count_summary, rssi_runs, included, obs, out)
 
     ctx = dict(
         warnings=warnings, n_attempts=len(runs), n_included=len(included), n_excluded=len(excluded),
         n_obs_included=int(obs["run_id"].isin(included["run_id"]).sum()), missing=missing, duplicates=duplicates,
         count_summary=count_summary, pooled_summary=pooled_summary, rssi_summary=rssi_summary,
+        detection_summary=detections, gap_summary=gap_summary, gaps=gaps,
         quality=quality_notes(included, runs, obs), mismatches=mismatches, excluded=excluded, figures=figures,
         per_run=per_run, rssi_runs=rssi_runs, included=included,
     )

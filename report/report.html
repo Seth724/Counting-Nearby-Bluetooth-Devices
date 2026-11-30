@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Counting Two Known BLE Advertisers on Android - CS4473 Group 4</title>
+<!--
+  Report source. Edit the text here, then run:  .venv\Scripts\python report\build_report.py
+  Tables are inserted at the TABLE markers from results/*.csv. Placeholders to fill in are
+  marked class="ph" (shown highlighted); the build lists any that remain.
+-->
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 15mm 14mm;
+    @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Times New Roman", serif; color: #555; }
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: #fff; color: #111;
+    font: 9.6pt/1.22 "Times New Roman", Times, serif;
+    text-rendering: optimizeLegibility;
+  }
+  header { text-align: center; margin-bottom: 9pt; }
+  h1 { font-size: 16pt; font-weight: normal; line-height: 1.15; margin: 0 0 5pt; }
+  .authors { font-size: 10pt; margin: 0; }
+  .affil { font-size: 9pt; font-style: italic; margin: 1pt 0 0; }
+  .abstract { font-size: 9pt; font-weight: bold; text-align: justify; margin: 0 0 6pt; hyphens: auto; }
+  .abstract i { font-weight: bold; }
+  .cols { column-count: 2; column-gap: 5.5mm; column-fill: balance; text-align: justify; hyphens: auto; }
+  p { margin: 0; text-indent: 1em; orphans: 2; widows: 2; }
+  h2 + p, h3 + p, .noindent, figure + p, table + p { text-indent: 0; }
+  h2 {
+    font-size: 9.6pt; font-weight: normal; font-variant: small-caps; letter-spacing: 0.02em;
+    text-align: center; margin: 8pt 0 3pt; break-after: avoid;
+  }
+  h3 { font-size: 9.6pt; font-weight: normal; font-style: italic; margin: 5pt 0 1pt; break-after: avoid; }
+  code, .api { font-family: Consolas, "Courier New", monospace; font-size: 8.1pt; hyphens: none; }
+  figure { margin: 6pt 0 7pt; break-inside: avoid; text-align: center; }
+  figure img, figure svg { width: 100%; display: block; }
+  figcaption, .tcap { font-size: 8pt; line-height: 1.2; text-align: left; hyphens: auto; margin-top: 3pt; }
+  .tcap { text-align: center; margin: 7pt 0 3pt; font-variant: small-caps; break-after: avoid; }
+  .tcap > span { display: block; font-variant: normal; }
+  .tblock { break-inside: avoid; margin-bottom: 6pt; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 7.8pt; line-height: 1.15; text-align: center; }
+  table.data th { font-weight: normal; font-style: italic; padding: 1.5pt 2pt; border-bottom: 0.5pt solid #000; }
+  table.data thead tr:first-child th { border-top: 0.9pt solid #000; }
+  table.data thead tr:first-child th[colspan] { border-bottom: 0.4pt solid #666; }
+  table.data td { padding: 1.3pt 2pt; }
+  table.data tbody tr:last-child td { border-bottom: 0.9pt solid #000; }
+  table.data td, table.data th { white-space: nowrap; }
+  table.data tr.group td { font-style: italic; text-align: left; padding-top: 3pt; }
+  table.data tr.pooled td { border-top: 0.4pt solid #888; font-weight: bold; }
+  table.data td.runs { letter-spacing: 0.06em; color: #333; }
+  table.detect td { text-align: center; }
+  table.detect td.metric { text-align: left; }
+  ol.refs { font-size: 8pt; line-height: 1.2; padding-left: 15pt; margin: 2pt 0 0; text-align: left; overflow-wrap: anywhere; }
+  ol.refs li { margin-bottom: 1.5pt; padding-left: 2pt; }
+  ol.refs { list-style: none; counter-reset: ref; padding-left: 0; }
+  ol.refs li { counter-increment: ref; position: relative; padding-left: 17pt; }
+  ol.refs li::before { content: "[" counter(ref) "]"; position: absolute; left: 0; }
+  .ph { background: #ffe3dc; color: #b3261e; font-weight: bold; }
+  .src { font-family: Consolas, "Courier New", monospace; font-size: 7pt; hyphens: none; }
+  table.pkg { width: 100%; border-collapse: collapse; font-size: 7.5pt; line-height: 1.15; margin: 3pt 0 2pt;
+              text-align: left; break-inside: avoid; }
+  table.pkg th { font-weight: normal; font-style: italic; padding: 1.5pt 2pt; border-top: 0.9pt solid #000;
+                 border-bottom: 0.5pt solid #000; }
+  table.pkg td { padding: 1.4pt 2pt; vertical-align: top; border-bottom: 0.3pt solid #ccc; }
+  table.pkg tbody tr:last-child td { border-bottom: 0.9pt solid #000; }
+  table.pkg td:first-child { font-family: Consolas, "Courier New", monospace; font-size: 6.8pt; width: 27%;
+                             overflow-wrap: anywhere; hyphens: none; }
+  ul.tight { margin: 1pt 0 0; padding-left: 12pt; }
+  ul.tight li { margin-bottom: 1pt; }
+  .small { font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Counting Two Known BLE Advertisers on Android:<br>Effects of Scan Mode, Distance and Listening Time</h1>
+  <p class="authors">Danurdha A.L.D. (220091A) &nbsp;&middot;&nbsp; Amanethmi N.V.S. (220022P)</p>
+  <p class="affil">CS4473 Mobile Computing &mdash; Group 4, Option A: Counting Nearby Bluetooth Devices</p>
+</header>
+
+<p class="abstract"><i>Abstract</i>&mdash;Counting the Bluetooth Low Energy (BLE) devices that a phone can hear is a
+simple way to sense how crowded a place is, but Android only lets an app choose a coarse scan mode that trades
+energy for responsiveness. We built a Kotlin app in which two phones broadcast a random per-session token and a
+tablet counts the distinct tokens it hears, and ran 18 randomised 60&nbsp;s scans: two scan modes &times; three
+distances (1, 3, 5&nbsp;m) &times; three repetitions. Low-latency scanning counted both advertisers within 1.4&nbsp;s
+in every run. Low-power scanning received about 5 instead of 53 packets per advertiser per minute; after 10&nbsp;s it
+gave the correct count in only 4 of 9 runs (mean 1.33), but after 30&nbsp;s in all runs. Distance changed the signal
+strength but not the count, and repeated packets never inflated the count.</p>
+
+<main class="cols">
+
+<h2>1. Introduction</h2>
+<p>A phone that scans for BLE advertisements can estimate how many devices, and so roughly how many people, are
+nearby; Weppner and Lukowicz used Bluetooth scans from phones to estimate crowd density at a public event [1].
+Whether such a count is right depends as much on how the operating system schedules the radio as on the radio
+itself. An advertiser does not transmit continuously: in each advertising event it sends a short packet on each
+of the three advertising channels and then waits for the advertising interval plus a random delay of up to
+10&nbsp;ms [2]. A scanner hears a packet only if it is listening at that moment. Android hides the listening
+schedule behind a few scan modes [3]: <span class="api">SCAN_<wbr>MODE_<wbr>LOW_<wbr>POWER</span> is the default because it
+&ldquo;consumes the least power&rdquo; and is enforced for apps that are not in the foreground, while
+<span class="api">SCAN_<wbr>MODE_<wbr>LOW_<wbr>LATENCY</span> &ldquo;scan[s] using [the] highest duty cycle&rdquo;. Choosing between
+them is the typical mobile-computing trade-off between energy and responsiveness. Counting is further complicated
+by platform rules: phones randomise their Bluetooth addresses, which can inflate counts; Android throttles apps that
+start scans too often (about five starts per 30&nbsp;s) [4]; and the required permissions differ between Android
+versions [5].</p>
+<p>We asked: <em>How do scan mode and distance affect the accuracy of counting two known BLE advertisers, and can
+longer observation windows improve detection?</em> Our proposal expected low-latency scanning and longer windows to
+detect more reliably than low-power scanning and short windows, and greater distance to weaken the received signal
+strength (RSSI) and increase missed devices, although indoor reflections could interfere. Our own twist is to read
+the count after 10, 30 and 60&nbsp;s of the <em>same</em> continuous scan, which measures the value of waiting
+without restarting the scanner.</p>
+
+<h2>2. Prototype</h2>
+<p>One Kotlin app (Jetpack Compose user interface) runs on all three devices; the role is chosen on the home
+screen. Fig.&nbsp;1 shows the components and the Android APIs involved.</p>
+
+<figure>
+<img src="fig1_block_diagram.svg" alt="Block diagram of the prototype">
+<figcaption>Fig. 1. Prototype components and Android APIs. The advertisers only broadcast; the scanner only listens
+and decides when a run starts and stops. The devices never connect or pair.</figcaption>
+</figure>
+
+<h3>A. Advertisers</h3>
+<p>Pressing Start creates a random 4-byte token that stays the same until Stop.
+<span class="api">BluetoothLeAdvertiser.<wbr>startAdvertising()</span> broadcasts it with
+<span class="api">AdvertiseSettings</span> set to <span class="api">ADVERTISE_<wbr>MODE_<wbr>LOW_<wbr>POWER</span>,
+<span class="api">ADVERTISE_<wbr>TX_<wbr>POWER_<wbr>MEDIUM</span>, non-connectable and without timeout [6]. The
+<span class="api">AdvertiseData</span> carries only our 128-bit project UUID with 7 bytes of service data
+(Fig.&nbsp;1); no device name is sent. The app
+reports &ldquo;advertising&rdquo; only after <span class="api">AdvertiseCallback.<wbr>onStartSuccess()</span>, and shows a
+4-character check code derived from the token, which the scanner also displays for the advertiser it hears.</p>
+
+<h3>B. Scanner</h3>
+<p>Each run is one call to <span class="api">BluetoothLeScanner.<wbr>startScan()</span> with a
+<span class="api">ScanFilter</span> on the project service data and <span class="api">ScanSettings</span> with the
+chosen scan mode, <span class="api">CALLBACK_<wbr>TYPE_<wbr>ALL_<wbr>MATCHES</span> and no batching (report delay 0) [3]. For
+every <span class="api">ScanResult</span> the app decodes the packet, keeps the RSSI and computes the elapsed time
+from <span class="api">getTimestampNanos()</span>, the time at which Android received the packet, relative to the
+scan start on the same monotonic clock. The token is stored only as a salted SHA-256 hash. Bluetooth addresses and
+device names are never read, so other people&rsquo;s devices cannot enter the data and address randomisation cannot
+inflate the count. The count at checkpoint <i>t</i> is the number of distinct tokens first heard at or before
+<i>t</i>, for <i>t</i>&nbsp;=&nbsp;10, 30 and 60&nbsp;s. Every attempt, including interrupted ones, is saved in SQLite
+and exported as <code>runs.csv</code> (one row per attempt) and <code>observations.csv</code> (one row per packet).</p>
+
+<h3>C. Platform restrictions</h3>
+<p>The app requests <span class="api">BLUETOOTH_<wbr>SCAN</span> (flagged <span class="api">neverForLocation</span>) and
+<span class="api">BLUETOOTH_<wbr>ADVERTISE</span> on Android 12 and newer, and location permission on older versions [5].
+It enforces at least 15&nbsp;s between scans, which keeps it well below Android&rsquo;s scan-start limit [4].
+Because Android forces low-power scanning on apps in the background [3], the scanner keeps the screen on and marks a
+run as interrupted if the app leaves the foreground or Bluetooth is switched off. A device-check screen tests
+whether a phone can advertise at all, which many budget phones cannot.</p>
+
+<h3>D. Analysis</h3>
+<p>A Python script keeps only formal, completed, full-length runs with both advertisers confirmed. It recomputes
+every checkpoint count from the packets and compares it with the app&rsquo;s own count (no differences were found),
+and it produces every table and figure in this report. RSSI is averaged within each run first, then across runs;
+standard deviations (SD) are across the three repetitions of a condition. All outputs (CSV tables, a
+<code>summary.md</code> and full-size figures) go to <code>results/</code>; each caption below names its source
+file.</p>
+
+<h2>3. Method</h2>
+<h3>A. Devices</h3>
+<p>Scanner: Samsung Galaxy Tab S6 Lite (SM-P625), Android 16 (API 36). Advertiser&nbsp;A: ZTE Blade A54,
+Android <span class="ph">[version?]</span>. Advertiser&nbsp;B: Samsung Galaxy A03 Core, Android
+<span class="ph">[version?]</span>. Our proposal named two Galaxy tablets as advertisers; with the lecturer&rsquo;s
+approval we used these two phones instead. Both phones were able to advertise.</p>
+
+<h3>B. Setup</h3>
+<p>All runs took place in one campus corridor with a clear line of sight. Every device lay flat, screen up and in
+the same orientation, on a non-metal stand about 1&nbsp;m high. A and B stood side by side, 30&nbsp;cm apart; the
+distance (1, 3 or 5&nbsp;m, marked with tape) was measured from the scanner to the midpoint between them. The
+advertising settings (low-power mode, medium TX power) were the same for all runs; the scanner logged them from
+every packet, and they never changed. A and B were started once before the formal runs and never stopped. The data
+confirm this: every formal run heard the same single token for A and for B. The operator stood behind the
+scanner.</p>
+
+<h3>C. Design and ground truth</h3>
+<p>We crossed two scan modes (low power, low latency) with three distances and repeated each condition three
+times: 18 formal runs of 60&nbsp;s. They ran in an order shuffled with a fixed seed (4473), all on 24&nbsp;November
+2026 between 15:30 and 16:09, at least 15&nbsp;s apart. Before each formal run the operator checked that both
+advertiser screens showed ADVERTISING with unchanged check codes, and ticked one box per advertiser on the
+scanner; the app refuses to start a formal run without both ticks. The true count was therefore 2 in every run, and
+it is stored separately from what the scanner detected. All 18 formal runs completed at the first attempt; two
+earlier practice runs are excluded. We report the count and the absolute error |count&nbsp;&minus;&nbsp;2| at 10, 30
+and 60&nbsp;s, the time until each advertiser was first heard, the number of packets, the gaps between packets, and
+the RSSI per advertiser.</p>
+
+<h2>4. Results</h2>
+<h3>A. Counts</h3>
+<p>Table&nbsp;I shows the counts. Low-latency scanning counted both advertisers at every checkpoint in all 9 runs.
+Low-power scanning was correct in only 4 of 9 runs after 10&nbsp;s (mean 1.33, SD 0.71, mean absolute error 0.67),
+with counts from 0 to 2. After 30&nbsp;s every low-power run counted 2, and nothing changed between 30 and
+60&nbsp;s. With distances pooled, the difference at 10&nbsp;s (4 of 9 versus 9 of 9 correct) is significant
+(two-sided Fisher&rsquo;s exact test, <i>p</i>&nbsp;=&nbsp;0.029). Every error was an undercount: no run counted more
+than 2, although low-latency runs received 46 to 61 packets from each advertiser. Distance had no visible effect on
+the count: the low-power runs missed 2, 3 and 1 of the 6 advertisers at 1, 3 and 5&nbsp;m after 10&nbsp;s.</p>
+
+<div class="tblock">
+<p class="tcap">Table I<span>Devices counted (true count = 2), three runs per distance. &ldquo;Per run&rdquo;
+lists the 10&nbsp;s count of each run, or, in the &ldquo;all&rdquo; rows, how many runs counted 2. MAE = mean
+absolute error; SD across runs. Data: <span class="src">results/count_summary.csv</span>,
+<span class="src">count_summary_by_mode.csv</span>; plotted per distance in
+<span class="src">fig1_count_by_checkpoint.png</span> and <span class="src">fig2_abs_error_by_checkpoint.png</span>.</span></p>
+<table class="data counts"><thead><tr><th rowspan="2">Distance</th><th colspan="3">After 10 s</th><th>After 30 s</th><th>After 60 s</th></tr><tr><th>mean (SD)</th><th>per run</th><th>MAE</th><th>mean (SD)</th><th>mean (SD)</th></tr></thead><tbody><tr class="group"><td colspan="6">Low power scanning</td></tr><tr><td>1 m</td><td>1.33 (0.58)</td><td class="runs">1 2 1</td><td>0.67</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr><td>3 m</td><td>1.00 (1.00)</td><td class="runs">0 1 2</td><td>1.00</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr><td>5 m</td><td>1.67 (0.58)</td><td class="runs">2 2 1</td><td>0.33</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr class="pooled"><td>all</td><td>1.33 (0.71)</td><td class="runs">4/9 correct</td><td>0.67</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr class="group"><td colspan="6">Low latency scanning</td></tr><tr><td>1 m</td><td>2.00 (0.00)</td><td class="runs">2 2 2</td><td>0.00</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr><td>3 m</td><td>2.00 (0.00)</td><td class="runs">2 2 2</td><td>0.00</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr><td>5 m</td><td>2.00 (0.00)</td><td class="runs">2 2 2</td><td>0.00</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr><tr class="pooled"><td>all</td><td>2.00 (0.00)</td><td class="runs">9/9 correct</td><td>0.00</td><td>2.00 (0.00)</td><td>2.00 (0.00)</td></tr></tbody></table>
+</div>
+
+<h3>B. Why low-power scanning is slow</h3>
+<p>Fig.&nbsp;2 shows how quickly each advertiser was first heard, and Table&nbsp;II summarises the packets. With low
+latency, both advertisers were heard within 1.4&nbsp;s in every run. The scanner received about 53 packets per
+advertiser per minute, roughly 89% of the 60 or so that an advertiser sends, and the median gap between packets was
+1.00&nbsp;s, which is the advertising interval. With low power, the median first detection took 6.4&nbsp;s and the
+slowest 27.7&nbsp;s. Six of 18 advertiser-runs were first heard after the 10&nbsp;s checkpoint and none after
+30&nbsp;s. Only 5.2 packets per advertiser per minute arrived, and the median gap was 5.04&nbsp;s.</p>
+
+<figure>
+<img src="figures/fig2_detection.svg" alt="Share of advertisers heard against time since scan start">
+<figcaption>Fig. 2. Share of the 18 advertiser-runs per scan mode (9 runs &times; A and B) in which the advertiser
+had been heard at least once, against time since the scan started. Dashed lines mark the 10&nbsp;s and 30&nbsp;s
+checkpoints. Data: <span class="src">results/rssi_per_run.csv</span> (first-heard times).</figcaption>
+</figure>
+
+<div class="tblock">
+<p class="tcap">Table II<span>Detection and packet statistics per scan mode, all distances (9 runs &times; 2
+advertisers). Packets less than 100&nbsp;ms apart are merged into one event before computing gaps. Data:
+<span class="src">results/detection_time_summary.csv</span>, <span class="src">packet_gap_summary.csv</span>,
+<span class="src">rssi_per_run.csv</span>.</span></p>
+<table class="data detect"><thead><tr><th></th><th>Low power</th><th>Low latency</th></tr></thead><tbody><tr><td class="metric">Packets per advertiser per run, mean (SD)</td><td>5.2 (1.4)</td><td>53.4 (4.2)</td></tr><tr><td class="metric">&nbsp;&nbsp;range</td><td>3&ndash;8</td><td>46&ndash;61</td></tr><tr><td class="metric">First heard: median / slowest (s)</td><td>6.43 / 27.66</td><td>0.58 / 1.40</td></tr><tr><td class="metric">Not yet heard at 10 s / 30 s</td><td>6 / 0 of 18</td><td>0 / 0 of 18</td></tr><tr><td class="metric">Gap between packets: median / 90th pct. (s)</td><td>5.04 / 23.10</td><td>1.00 / 2.00</td></tr><tr><td class="metric">Gaps shorter than 1.5 s</td><td>13%</td><td>88%</td></tr></tbody></table>
+</div>
+
+<p>Fig.&nbsp;3 shows why. Low-latency runs form dense rows of packets. In low-power runs, packets arrive at
+isolated moments about 5&nbsp;s apart, so the tablet listens only briefly in each 5&nbsp;s period. A simple model
+explains the numbers. Suppose the scanner listens for about 0.5&nbsp;s in every 5&nbsp;s; Android does not document
+the window, and the 5&nbsp;s period is what we measured. An advertiser that sends once per second is then caught in
+a given window with a probability of about 0.5. This predicts about 12&nbsp;&times;&nbsp;0.5&nbsp;=&nbsp;6 packets per
+minute (observed: 5.2). It predicts a 0.5<sup>2</sup>&nbsp;=&nbsp;25% chance of missing an advertiser in the two
+windows before 10&nbsp;s (observed: 6 of 18, 33%). And it predicts a 0.5<sup>6</sup>&nbsp;&asymp;&nbsp;1.6% chance of
+still missing it at 30&nbsp;s (observed: 0 of 18). The low-power errors are therefore a timing effect of the duty
+cycle, not a signal-strength effect.</p>
+
+<figure>
+<img src="figures/fig3_timeline.svg" alt="Every received packet of the 18 formal runs">
+<figcaption>Fig. 3. Every packet received in the 18 formal runs, one row per run; in each row the upper ticks are
+advertiser A and the lower ticks advertiser B. Dashed lines mark the 10&nbsp;s and 30&nbsp;s checkpoints. Data:
+<span class="src">data/raw/observations.csv</span>; full size in
+<span class="src">results/fig6_packet_timeline.png</span>.</figcaption>
+</figure>
+
+<p>One pattern does not fit the model. In 5 of the 9 low-power runs, one advertiser was heard several times about
+1&nbsp;s apart during the first 7&nbsp;s (in the 5&nbsp;m, repetition&nbsp;2 run, A at 2.0, 2.9, 3.9, 4.9 and
+5.9&nbsp;s), while the other advertiser was not heard during the burst. Neither a 0.5&nbsp;s window every 5&nbsp;s nor
+continuous listening produces this. Our data cannot explain it; it may be start-up behaviour of the tablet&rsquo;s
+Bluetooth stack. Some early low-power detections came from these bursts, so the 10&nbsp;s low-power results may be
+slightly optimistic.</p>
+
+<h3>C. Signal strength and distance</h3>
+<p>Fig.&nbsp;4 shows the mean RSSI per run. Scan mode did not change the signal strength (mode means differ by at
+most 1.3&nbsp;dB, apart from one unusual run). For A, RSSI fell with distance: &minus;55.6, &minus;61.2 and
+&minus;71.6&nbsp;dBm at 1, 3 and 5&nbsp;m. The 5&nbsp;m mean includes one run at &minus;61.2&nbsp;dBm (the first
+5&nbsp;m run), against &minus;74.4 to &minus;72.5&nbsp;dBm in the other five, so A was probably placed slightly
+differently in that run. For B, RSSI did not fall steadily: &minus;50.9, &minus;62.3 and &minus;56.4&nbsp;dBm, about
+6&nbsp;dB stronger at 5&nbsp;m than at 3&nbsp;m in both modes. All six 5&nbsp;m runs were stronger than the 3&nbsp;m
+mean, so this is not random noise; likely causes are reflections in the corridor (multipath) at B&rsquo;s 3&nbsp;m
+position, or B&rsquo;s antenna orientation. Even the weakest packet (&minus;81&nbsp;dBm) was received, so at
+5&nbsp;m with medium TX power the link was far from its range limit.</p>
+
+<figure>
+<img src="figures/fig4_rssi.svg" alt="Mean RSSI per run by distance for advertisers A and B">
+<figcaption>Fig. 4. Mean RSSI of each run (dots) and the mean over the three runs (lines), per advertiser, scan
+mode and distance. Data: <span class="src">results/rssi_per_run.csv</span>,
+<span class="src">rssi_summary.csv</span>; full size in <span class="src">fig3_rssi_by_distance.png</span>.</figcaption>
+</figure>
+
+<p>Distance did not change how often or how early the scanner heard the advertisers either (Fig.&nbsp;5).
+Low-latency runs received 54.5, 53.3 and 52.5 packets per advertiser at 1, 3 and 5&nbsp;m, and heard every
+advertiser within 1.4&nbsp;s at every distance. Low-power runs received 5.7, 4.8 and 5.2 packets, and their slowest
+first detection (27.7&nbsp;s) happened at 1&nbsp;m, not at 5&nbsp;m. Within 5&nbsp;m, the scan mode decides
+<em>when</em> an advertiser is heard; distance only changes <em>how strongly</em>.</p>
+
+<figure>
+<img src="figures/fig5_distance.svg" alt="Packets and first-heard time per advertiser-run by distance">
+<figcaption>Fig. 5. Packets received (log scale, left) and time until first heard (right) for each advertiser in
+each run (dots); lines join the mean (left) or median (right) of the six advertiser-runs per distance. Data:
+<span class="src">results/rssi_per_run.csv</span>; full size in <span class="src">fig4_packets_by_distance.png</span>
+and <span class="src">fig5_first_heard_by_distance.png</span>.</figcaption>
+</figure>
+
+<h3>D. Comparison with our expectations</h3>
+<p>Low-latency scanning was more reliable than low-power scanning for short windows, as expected. A longer window
+helped low-power scanning (10&nbsp;s to 30&nbsp;s) but added nothing after 30&nbsp;s, and low-latency scanning needed
+no longer window. Distance weakened the RSSI of A but not consistently that of B, which matches our caveat about
+indoor reflections. Contrary to our expectation, distance did not increase missed devices within 5&nbsp;m.</p>
+
+<h2>5. Discussion</h2>
+<h3>A. Mobile computing challenges</h3>
+<p><em>Energy versus latency.</em> The scan mode is the only control Android gives an app over listening time, and
+it dominated our results. Low-power scanning received about ten times fewer packets and needed up to 28&nbsp;s to
+hear both devices. An app that uses low power to save energy must therefore listen for at least 30&nbsp;s before it
+trusts the count, while 10&nbsp;s was enough with low latency. We did not measure the energy saved.</p>
+<p><em>Duplicates and address randomisation.</em> Counting application-level tokens instead of Bluetooth addresses
+made the count robust: the 1,056 packets of the formal runs produced exactly two distinct tokens in every run. Real
+crowd counting cannot use such tokens and must count addresses, which change over time, so our accuracy is an upper
+bound for that use.</p>
+<p><em>Platform restrictions.</em> One continuous scan per run, with the checkpoints taken from it, avoided
+Android&rsquo;s scan-start limit; with the enforced 15&nbsp;s gap, none of the 20 attempts hit a scan error or was
+interrupted (see also Section&nbsp;2C).</p>
+<p><em>Device differences.</em> Android describes the scan modes only qualitatively [3], so the 5&nbsp;s period we
+measured belongs to this tablet and Android version. Other scanners may behave differently.</p>
+
+<h3>B. Limitations</h3>
+<ul class="tight">
+<li><em>Small study.</em> One scanner, two advertisers, one corridor, one 40-minute session and three repetitions
+per condition. A and B are different phone models and always stood in the same positions, so advertiser, model and
+position are confounded.</li>
+<li><em>Ceiling effect.</em> With medium TX power, 5&nbsp;m never caused a miss at 30 or 60&nbsp;s, so the
+experiment cannot show an effect of distance on counting. Lower TX power or longer distances would be needed.</li>
+<li><em>Related checkpoints.</em> The three checkpoints come from one scan and are not independent. The Fisher test
+pools distances and treats runs as independent.</li>
+<li><em>Operator movement.</em> In the first formal run (low power, 3&nbsp;m) the operator noted &ldquo;I walked at
+5&nbsp;secs&rdquo;. It is the only run with a count of 0 at 10&nbsp;s. We kept it; without it, the low-power mean at
+10&nbsp;s is 1.50 instead of 1.33, and no conclusion changes.</li>
+<li><em>Untested filter.</em> We did not repeat a practice run with the Android <span class="api">ScanFilter</span>
+switched off, as planned. However, both advertisers were heard in every run with the filter on, so it did not hide
+them.</li>
+<li><em>Unexplained bursts</em> at the start of low-power scans (Section&nbsp;4B), and other BLE traffic in the
+corridor, which we did not record and which could cause packet collisions.</li>
+<li><em>Ground truth depends on the operator.</em> In the first practice run, B started advertising near the end of
+the run and was counted although its box was not ticked. The app counts what it hears, so the ticks must be
+accurate.</li>
+</ul>
+
+<h2>6. Contributions of each member</h2>
+<p class="noindent"><span class="ph">[To be completed by the group: who set up the devices, ran and recorded the
+experiment, checked and changed the code, ran the analysis, and wrote each part of this report.]</span></p>
+
+<h2>Data package</h2>
+<p class="noindent small" style="text-align: left">Everything needed to reproduce this report is in the data package:
+<code>python analysis/analyze.py data/raw --out results</code> recreates <code>results/</code> from the raw exports,
+and <code>python report/build_report.py</code> rebuilds this report from it.</p>
+<table class="pkg">
+<thead><tr><th>Folder / files</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td>data/raw/</td><td>Raw scanner exports: runs.csv (20 attempts: 18 formal, 2 practice) and observations.csv
+(1,212 packets)</td></tr>
+<tr><td>analysis/</td><td>analyze.py (run selection, statistics, tables) and plots.py (figures)</td></tr>
+<tr><td>results/*.csv, summary.md</td><td>Every result table (Tables&nbsp;I&ndash;II, data of Figs.&nbsp;2&ndash;5);
+summary.md adds data-quality notes and the 2 excluded practice runs; no formal run is missing</td></tr>
+<tr><td>results/fig1&hellip;fig6</td><td>Full-size figures, including count and error per distance at each checkpoint
+(fig1, fig2)</td></tr>
+<tr><td>report/, app/</td><td>Report text, figure script and PDF build; Kotlin source of the prototype</td></tr>
+<tr><td>README.md, docs/</td><td>Setup and run instructions; AI-usage log and source attribution</td></tr>
+</tbody>
+</table>
+
+<h2>Source and AI attribution</h2>
+<p class="noindent small">The Android app, the analysis and plotting scripts, the tests, the documentation and a
+first draft of this report were generated with Claude Code (Anthropic, model Claude Opus 5.5) from our proposal and
+the assignment brief, then built, tested, run and checked by us. Every generated file, and the documentation the
+code follows, is listed in <code>docs/AI_USAGE_LOG.md</code> in the data package. All measurements were collected by
+us with our own devices on 24&nbsp;November 2026; no data were generated or changed by AI.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>J. Weppner and P. Lukowicz, &ldquo;Bluetooth based collaborative crowd density estimation with mobile
+phones,&rdquo; in <i>Proc. IEEE Int. Conf. Pervasive Computing and Communications (PerCom)</i>, San Diego, CA, USA,
+2013, pp.&nbsp;193&ndash;200.</li>
+<li>Bluetooth SIG, <i>Bluetooth Core Specification</i>, v5.4, Vol.&nbsp;6, Part&nbsp;B: Link Layer
+Specification, 2023.</li>
+<li>Android Developers, &ldquo;ScanSettings,&rdquo; API reference. [Online]. Available:
+https://developer.android.com/reference/android/bluetooth/le/ScanSettings</li>
+<li>CS4473 Mobile Computing, &ldquo;Continuous Assessment: Group Research Project (Assignment&nbsp;2),&rdquo;
+Option&nbsp;A, &ldquo;Watch out for.&rdquo;</li>
+<li>Android Developers, &ldquo;Bluetooth permissions.&rdquo; [Online]. Available:
+https://developer.android.com/develop/connectivity/bluetooth/bt-permissions</li>
+<li>Android Developers, &ldquo;AdvertiseSettings&rdquo; and &ldquo;BluetoothLeAdvertiser,&rdquo; API reference.
+[Online]. Available: https://developer.android.com/reference/android/bluetooth/le/package-summary</li>
+</ol>
+
+</main>
+</body>
+</html>

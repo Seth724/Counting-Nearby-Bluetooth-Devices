@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fig. 1 of the report (block diagram). Edit by hand; used by the PDF and the DOCX build. -->
+<svg viewBox="0 0 280 254" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Block diagram of the prototype">
+  <defs>
+    <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#444"/>
+    </marker>
+  </defs>
+  <g stroke="#8a8984" stroke-width="0.7" fill="#f3f3f1">
+    <rect x="0.5" y="0.5" width="133" height="46" rx="3"/>
+    <rect x="146.5" y="0.5" width="133" height="46" rx="3"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="67" y="12" font-size="7.6" font-weight="bold">Advertiser A: ZTE Blade A54</text>
+    <text x="213" y="12" font-size="7.6" font-weight="bold">Advertiser B: Galaxy A03 Core</text>
+    <g font-size="6.6">
+      <text x="67" y="23">BluetoothLeAdvertiser</text>
+      <text x="67" y="32">low-power mode (about 1/s), medium TX</text>
+      <text x="67" y="41">non-connectable, no device name</text>
+      <text x="213" y="23">BluetoothLeAdvertiser</text>
+      <text x="213" y="32">low-power mode (about 1/s), medium TX</text>
+      <text x="213" y="41">non-connectable, no device name</text>
+    </g>
+  </g>
+  <g stroke="#444" stroke-width="0.8" fill="none" marker-end="url(#arr)">
+    <path d="M67,47 L67,57 L120,57 L120,61"/>
+    <path d="M213,47 L213,57 L160,57 L160,61"/>
+  </g>
+  <!-- packet layout -->
+  <g stroke="#8a8984" stroke-width="0.6" fill="#ffffff">
+    <rect x="20" y="62" width="110" height="16"/>
+    <rect x="130" y="62" width="22" height="16"/>
+    <rect x="152" y="62" width="26" height="16"/>
+    <rect x="178" y="62" width="26" height="16"/>
+    <rect x="204" y="62" width="56" height="16" fill="#fbe3d9"/>
+  </g>
+  <g font-size="6.6" fill="#111" text-anchor="middle">
+    <text x="75" y="72.5">project UUID (16 B)</text>
+    <text x="141" y="72.5">ver.</text>
+    <text x="165" y="72.5">A / B</text>
+    <text x="191" y="72.5">settings</text>
+    <text x="232" y="72.5">token (4 B)</text>
+    <text x="140" y="88" font-size="6.2" fill="#444">service data in a 25-byte advertisement (legacy limit 31 B)</text>
+  </g>
+  <path d="M140,91 L140,103" stroke="#444" stroke-width="0.8" marker-end="url(#arr)"/>
+  <!-- scanner -->
+  <rect x="0.5" y="104.5" width="279" height="106" rx="3" fill="#ffffff" stroke="#8a8984" stroke-width="0.7"/>
+  <text x="140" y="116" font-size="7.6" font-weight="bold" text-anchor="middle" fill="#111">Scanner: Galaxy Tab S6 Lite (SM-P625), Android 16</text>
+  <g stroke="#8a8984" stroke-width="0.6" fill="#f3f3f1">
+    <rect x="12" y="122" width="256" height="15" rx="2"/>
+    <rect x="12" y="144" width="256" height="15" rx="2"/>
+    <rect x="12" y="166" width="256" height="15" rx="2"/>
+    <rect x="12" y="188" width="256" height="15" rx="2"/>
+  </g>
+  <g font-size="6.6" fill="#111" text-anchor="middle">
+    <text x="140" y="132">BluetoothLeScanner.startScan: ScanFilter (project UUID), ScanSettings (mode)</text>
+    <text x="140" y="154">ScanCallback: decode packet, RSSI, time from getTimestampNanos()</text>
+    <text x="140" y="176">salted SHA-256 of token &#8594; distinct tokens counted at 10, 30, 60 s</text>
+    <text x="140" y="198">SQLite log &#8594; runs.csv + observations.csv (MediaStore Downloads)</text>
+  </g>
+  <g stroke="#444" stroke-width="0.8" marker-end="url(#arr)">
+    <path d="M140,137 L140,143"/>
+    <path d="M140,159 L140,165"/>
+    <path d="M140,181 L140,187"/>
+    <path d="M140,211 L140,221"/>
+  </g>
+  <text x="146" y="219" font-size="6.2" fill="#444">CSV files copied over USB</text>
+  <!-- laptop -->
+  <rect x="0.5" y="222.5" width="279" height="30" rx="3" fill="#f3f3f1" stroke="#8a8984" stroke-width="0.7"/>
+  <text x="140" y="234" font-size="7.6" font-weight="bold" text-anchor="middle" fill="#111">Laptop: analysis/analyze.py (pandas, matplotlib)</text>
+  <text x="140" y="245" font-size="6.6" text-anchor="middle" fill="#111">selects verified formal runs &#8594; count error, timing, RSSI tables and figures</text>
+</svg>

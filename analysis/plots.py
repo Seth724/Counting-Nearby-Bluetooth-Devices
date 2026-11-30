@@ -110,11 +110,15 @@ def _checkpoint_figure(per_run: pd.DataFrame, summary: pd.DataFrame, value: str,
 
 
 def _distance_figure(rssi_runs: pd.DataFrame, value: str, ylabel: str, title: str, path: Path,
-                     note_missing: bool) -> None:
+                     note_missing: bool, references: tuple[tuple[float, str], ...] = (),
+                     y_from_zero: bool = False) -> None:
     labels = ("A", "B")
     fig, axes = plt.subplots(1, len(labels), figsize=(9, 3.8), sharey=True)
     values = rssi_runs[value].dropna()
-    if note_missing and len(values):
+    if y_from_zero and len(values):
+        top = max(float(values.max()), max((r for r, _ in references), default=0.0))
+        axes[0].set_ylim(0, top * 1.1 + 1)
+    elif note_missing and len(values):
         # Leave an empty strip at the bottom of each panel for the "not heard" notes.
         lo, hi = float(values.min()), float(values.max())
         span = max(hi - lo, 5.0)
@@ -137,9 +141,15 @@ def _distance_figure(rssi_runs: pd.DataFrame, value: str, ylabel: str, title: st
                     n_total = int((runs["distance_m"] == dist).sum())
                     n_missing = n_total - int((heard["distance_m"] == dist).sum())
                     if n_missing:
-                        ax.annotate(f"{MODE_LABELS[mode]}:\n{n_missing} not heard", xy=(dist + offset, 0),
-                                    xycoords=("data", "axes fraction"), xytext=(0, 3), textcoords="offset points",
-                                    ha="center", va="bottom", fontsize=7, color=INK_SECONDARY)
+                        at_top = y_from_zero  # when values start at 0, the bottom strip is full of dots
+                        ax.annotate(f"{MODE_LABELS[mode]}:\n{n_missing} not heard", xy=(dist + offset, 1 if at_top else 0),
+                                    xycoords=("data", "axes fraction"), xytext=(0, -3 if at_top else 3),
+                                    textcoords="offset points", ha="center", va="top" if at_top else "bottom",
+                                    fontsize=7, color=INK_SECONDARY)
+        for ref_value, ref_text in references:
+            ax.axhline(ref_value, color=REFERENCE, lw=0.9, zorder=1)
+            ax.annotate(ref_text, xy=(0.35, ref_value), xytext=(0, 3), textcoords="offset points",
+                        ha="left", va="bottom", fontsize=8, color=INK_SECONDARY)
         ax.set_title(f"Advertiser {label}")
         ax.set_xticks(DISTANCES_M, [f"{d} m" for d in DISTANCES_M])
         ax.set_xlim(0.3, 5.7)
@@ -152,8 +162,46 @@ def _distance_figure(rssi_runs: pd.DataFrame, value: str, ylabel: str, title: st
     plt.close(fig)
 
 
+def _timeline_figure(included: pd.DataFrame, obs: pd.DataFrame, path: Path) -> None:
+    """Every received packet as a tick: shows when the scanner was actually listening."""
+    fig, axes = plt.subplots(1, len(MODES), figsize=(11, 6.2))
+    for ax, mode in zip(axes, MODES):
+        runs = included[included["scan_mode"] == mode].sort_values(["distance_m", "repetition"])
+        color = MODE_COLORS[mode]
+        ticks, tick_labels = [], []
+        previous_distance = None
+        for i, run in enumerate(runs.itertuples()):
+            y = len(runs) - 1 - i  # first run at the top
+            packets = obs[(obs["run_id"] == run.run_id) & (obs["elapsed_ms"] <= 60_000)]
+            for label, dy in (("A", 0.64), ("B", 0.30)):
+                t = packets.loc[packets["label"] == label, "elapsed_ms"] / 1000
+                ax.vlines(t, y + dy - 0.12, y + dy + 0.12, color=color, lw=1.1)
+            if previous_distance is not None and run.distance_m != previous_distance:
+                ax.axhline(y + 1, color=GRID, lw=0.8)  # separator between distances
+            previous_distance = run.distance_m
+            ticks.append(y + 0.47)
+            tick_labels.append(f"{run.distance_m} m, rep {run.repetition}")
+        for cp in (10, 30):
+            ax.axvline(cp, color=REFERENCE, lw=0.8, zorder=0)
+            ax.annotate(f"{cp} s", xy=(cp, len(runs)), xytext=(2, -2), textcoords="offset points",
+                        va="top", fontsize=8, color=INK_SECONDARY)
+        ax.grid(False)
+        ax.set_yticks(ticks, tick_labels)
+        ax.tick_params(axis="y", length=0)
+        ax.set_ylim(0, max(len(runs), 1))
+        ax.set_xlim(0, 60)
+        ax.set_xticks(range(0, 61, 10))
+        ax.set_xlabel("time since scan start (s)")
+        ax.set_title(MODE_LABELS[mode])
+    fig.suptitle("Every received packet in the 18 formal runs (in each row: upper ticks = A, lower ticks = B)",
+                 fontsize=12, color=INK)
+    fig.tight_layout()
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
 def make_all_figures(per_run: pd.DataFrame, count_summary: pd.DataFrame, rssi_runs: pd.DataFrame,
-                     out: Path) -> list[str]:
+                     included: pd.DataFrame, obs: pd.DataFrame, out: Path) -> list[str]:
     files = []
     path = out / "fig1_count_by_checkpoint.png"
     _checkpoint_figure(per_run, count_summary, "count", "mean_count", "distinct devices counted",
@@ -173,5 +221,17 @@ def make_all_figures(per_run: pd.DataFrame, count_summary: pd.DataFrame, rssi_ru
     path = out / "fig4_packets_by_distance.png"
     _distance_figure(rssi_runs, "n_packets", "packets received in 60 s",
                      "Packets received per run by distance", path, note_missing=False)
+    files.append(path.name)
+
+    path = out / "fig5_first_heard_by_distance.png"
+    first = rssi_runs.assign(first_heard_s=rssi_runs["first_heard_ms"] / 1000)
+    _distance_figure(first, "first_heard_s", "first heard after (s)",
+                     "Time until each advertiser was first heard (each dot = one run)", path,
+                     note_missing=True, references=((10, "10 s checkpoint"), (30, "30 s checkpoint")),
+                     y_from_zero=True)
+    files.append(path.name)
+
+    path = out / "fig6_packet_timeline.png"
+    _timeline_figure(included, obs, path)
     files.append(path.name)
     return files

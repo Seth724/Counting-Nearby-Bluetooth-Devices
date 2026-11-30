@@ -18,6 +18,9 @@ This folder contains:
 | `analysis/tests/` | Automated tests for the analysis, with **synthetic** (made-up) test data. |
 | `data/raw/` | Put your exported `runs.csv` and `observations.csv` here. |
 | `results/` | Created by the analysis: tables, figures and `summary.md`. |
+| `report/` | The report. Edit the text in `report_template.html`, then run `.venv\Scripts\python report\build_report.py` to rebuild the figures, tables and `Group4_BLE_Count_Report.pdf` (needs Chrome or Edge). |
+| `report/build_docx.py` | Makes the Word version, `Group4_BLE_Count_Report.docx`, with the same text, tables and figures. It also opens in Google Docs: upload it to Google Drive, then Open with > Google Docs. |
+| `report/make_data_package.py` | Builds the data package for Moodle, `dist\Group4_Data_Package.zip`: raw data, analysis, `results/`, app source, report, README and AI log. Run it last. |
 | `docs/HOW_IT_WORKS.md` | Plain-English walk-through for the interview. |
 | `docs/AI_USAGE_LOG.md` | AI-usage and source-attribution log (fill in your own parts). |
 | `docs/formal_schedule.csv` | The 18-run schedule as a spreadsheet. |
@@ -330,6 +333,10 @@ Open `results\summary.md` first. It contains:
 | `fig2_abs_error_by_checkpoint.png` | Absolute error at 10/30/60 s |
 | `fig3_rssi_by_distance.png` | Mean RSSI per run by distance, per advertiser |
 | `fig4_packets_by_distance.png` | Packets received per run by distance |
+| `detection_time_summary.csv` | How fast each advertiser was first heard, per scan mode |
+| `packet_gaps.csv`, `packet_gap_summary.csv` | Time between packets from the same advertiser (shows the scan duty cycle) |
+| `fig5_first_heard_by_distance.png` | Time until A and B were first heard, with the 10 s and 30 s checkpoints |
+| `fig6_packet_timeline.png` | Every received packet of the 18 formal runs as a tick (shows when the scanner listened) |
 
 **Rules the script applies.** It starts from `runs.csv`, so a run in which nothing was heard
 counts as 0. It keeps only runs that are formal, completed, have both advertisers verified, ran

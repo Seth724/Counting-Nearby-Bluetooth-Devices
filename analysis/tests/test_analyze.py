@@ -119,6 +119,29 @@ class AnalysisOnSyntheticFixtures(unittest.TestCase):
         self.assertEqual(row["n_runs_heard"], 2)  # SYNTH-04 heard nothing
         self.assertAlmostEqual(row["mean_rssi_dbm"], (-71 + -64.5) / 2)  # mean of run means, not of packets
 
+    def test_detection_summary(self):
+        d = analyze.detection_summary(self.rssi_runs).set_index("scan_mode")
+        low_power = d.loc["LOW_POWER"]  # SYNTH-02, -04, -05: 3 runs x 2 advertisers
+        self.assertEqual(low_power["advertiser_runs"], 6)
+        self.assertEqual(low_power["heard_within_60s"], 4)  # SYNTH-04 heard nothing
+        self.assertEqual(low_power["first_heard_after_10s"], 2)  # 10.001 s and 45 s (10.000 s is not "after")
+        self.assertEqual(low_power["first_heard_after_30s"], 1)
+        self.assertAlmostEqual(low_power["max_first_heard_s"], 45.0)
+
+    def test_packet_gaps(self):
+        gaps = analyze.packet_gaps(self.included, self.obs)
+        low_power = gaps[gaps.scan_mode == "LOW_POWER"]["gap_ms"]
+        # SYNTH-05: A every 1000 ms (9 gaps); SYNTH-02: A at 10 001 and 20 000 ms (1 gap)
+        self.assertEqual(sorted(low_power), [1000] * 9 + [9999])
+        self.assertTrue(gaps[gaps.run_id == "SYNTH-08"].empty)  # single packets, late packet ignored
+
+    def test_near_duplicate_packets_count_as_one_event(self):
+        import pandas as pd
+        included = pd.DataFrame({"run_id": ["R"], "scan_mode": ["LOW_LATENCY"], "distance_m": [1]})
+        obs = pd.DataFrame({"run_id": ["R"] * 3, "hashed_token": ["t"] * 3, "label": ["A"] * 3,
+                            "elapsed_ms": [1000, 1002, 2001]})
+        self.assertEqual(list(analyze.packet_gaps(included, obs)["gap_ms"]), [999])
+
     def test_cross_check_matches_app_counts(self):
         self.assertTrue(analyze.cross_check(self.per_run).empty)
 
@@ -134,7 +157,8 @@ class AnalysisOnSyntheticFixtures(unittest.TestCase):
             self.assertEqual(analyze.main([str(FIXTURES), "--out", str(out)]), 0)
             for name in ("summary.md", "count_summary.csv", "rssi_summary.csv", "excluded_attempts.csv",
                          "missing_runs.csv", "run_checkpoint_counts.csv", "fig1_count_by_checkpoint.png",
-                         "fig3_rssi_by_distance.png"):
+                         "fig3_rssi_by_distance.png", "detection_time_summary.csv", "packet_gap_summary.csv",
+                         "fig5_first_heard_by_distance.png", "fig6_packet_timeline.png"):
                 self.assertTrue((out / name).exists(), name)
             text = (out / "summary.md").read_text(encoding="utf-8")
             self.assertIn("SYNTHETIC", text)

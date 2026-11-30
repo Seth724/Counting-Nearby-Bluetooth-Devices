@@ -1,0 +1,21 @@
+run_id,attempt_no,run_type,status,end_reason,scan_mode,distance_m,repetition,schedule_slot,adv_a_confirmed,adv_b_confirmed,true_count,started_at_local,planned_duration_ms,actual_duration_ms,count_10s,count_30s,count_60s,distinct_tokens_total,a_packets,a_first_heard_ms,a_mean_rssi_dbm,b_packets,b_first_heard_ms,b_mean_rssi_dbm,observation_count,os_scan_filter,scanner_model,scanner_android,app_version,notes
+R20261124-105906-b8b3,1,practice,completed,,LOW_LATENCY,1,1,,true,false,1,2026-11-24T10:59:06+05:30,60000,60007,1,1,2,2,55,606,-41.29,3,56996,-49.33,58,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-145936-782c,2,practice,completed,,LOW_LATENCY,1,1,,true,true,2,2026-11-24T14:59:36+05:30,60000,60012,2,2,2,2,44,5539,-71.52,54,766,-59.35,98,true,samsung SM-P625,16 (API 36),1.0,someone walked at 50 s
+R20261124-153049-dcf7,3,formal,completed,,LOW_POWER,3,1,1,true,true,2,2026-11-24T15:30:49+05:30,60000,60021,0,2,2,2,5,11886,-59.20,5,24733,-65.60,10,true,samsung SM-P625,16 (API 36),1.0,I walked at 5 secs
+R20261124-153447-9c8f,4,formal,completed,,LOW_LATENCY,5,1,2,true,true,2,2026-11-24T15:34:47+05:30,60000,60007,2,2,2,2,54,167,-61.24,52,978,-58.08,106,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-153628-0fcb,5,formal,completed,,LOW_LATENCY,1,1,3,true,true,2,2026-11-24T15:36:28+05:30,60000,60004,2,2,2,2,51,581,-55.67,60,232,-51.12,111,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-153827-91d5,6,formal,completed,,LOW_LATENCY,5,2,4,true,true,2,2026-11-24T15:38:27+05:30,60000,60008,2,2,2,2,46,807,-73.78,53,576,-55.42,99,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-154019-2427,7,formal,completed,,LOW_POWER,3,2,5,true,true,2,2026-11-24T15:40:19+05:30,60000,60004,1,2,2,2,6,11655,-61.00,4,6363,-59.50,10,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-154245-206b,8,formal,completed,,LOW_LATENCY,5,3,6,true,true,2,2026-11-24T15:42:45+05:30,60000,60007,2,2,2,2,49,478,-74.39,61,183,-56.20,110,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-154433-ea50,9,formal,completed,,LOW_LATENCY,3,1,7,true,true,2,2026-11-24T15:44:33+05:30,60000,60008,2,2,2,2,50,671,-62.08,54,1396,-61.78,104,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-154642-635e,10,formal,completed,,LOW_POWER,3,3,8,true,true,2,2026-11-24T15:46:42+05:30,60000,60006,2,2,2,2,4,6503,-61.50,5,198,-60.00,9,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-154845-8c7b,11,formal,completed,,LOW_POWER,1,1,9,true,true,2,2026-11-24T15:48:45+05:30,60000,60006,1,2,2,2,6,4869,-57.17,4,27655,-48.75,10,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-155055-db0e,12,formal,completed,,LOW_LATENCY,3,2,10,true,true,2,2026-11-24T15:50:55+05:30,60000,60006,2,2,2,2,55,863,-62.05,49,567,-62.06,104,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-155247-1a08,13,formal,completed,,LOW_POWER,5,1,11,true,true,2,2026-11-24T15:52:47+05:30,60000,60005,2,2,2,2,6,163,-74.33,4,8956,-60.25,10,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-155440-252a,14,formal,completed,,LOW_POWER,5,2,12,true,true,2,2026-11-24T15:54:40+05:30,60000,60006,2,2,2,2,8,1967,-72.50,6,8700,-54.67,14,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-155744-9110,15,formal,completed,,LOW_POWER,1,2,13,true,true,2,2026-11-24T15:57:44+05:30,60000,60007,2,2,2,2,4,159,-55.75,8,1991,-51.88,12,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-160122-e411,16,formal,completed,,LOW_LATENCY,1,2,14,true,true,2,2026-11-24T16:01:22+05:30,60000,60008,2,2,2,2,56,593,-54.89,58,444,-51.12,114,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-160318-26ee,17,formal,completed,,LOW_LATENCY,3,3,15,true,true,2,2026-11-24T16:03:18+05:30,60000,60006,2,2,2,2,60,640,-61.28,52,418,-64.63,112,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-160455-af6c,18,formal,completed,,LOW_POWER,1,3,16,true,true,2,2026-11-24T16:04:55+05:30,60000,60006,1,2,2,2,5,19449,-54.80,7,72,-51.86,12,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-160631-d47a,19,formal,completed,,LOW_LATENCY,1,3,17,true,true,2,2026-11-24T16:06:31+05:30,60000,60006,2,2,2,2,50,109,-55.18,52,864,-50.73,102,true,samsung SM-P625,16 (API 36),1.0,
+R20261124-160818-05e4,20,formal,completed,,LOW_POWER,5,3,18,true,true,2,2026-11-24T16:08:18+05:30,60000,60008,1,2,2,2,4,3061,-73.50,3,11783,-53.67,7,true,samsung SM-P625,16 (API 36),1.0,
