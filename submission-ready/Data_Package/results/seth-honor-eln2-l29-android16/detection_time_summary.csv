@@ -1,0 +1,3 @@
+scan_mode,advertiser_runs,heard_within_60s,median_first_heard_s,max_first_heard_s,first_heard_after_10s,first_heard_after_30s
+LOW_POWER,18,18,0.7869999999999999,8.988,0,0
+LOW_LATENCY,18,18,1.185,5.532,0,0

@@ -1,0 +1,7 @@
+scan_mode,checkpoint_s,n_runs,mean_count,sd_count,mean_abs_error,sd_abs_error,runs_hearing_a,runs_hearing_b,counts_per_run
+LOW_POWER,10,9,1.3333333333333333,0.7071067811865475,0.6666666666666666,0.7071067811865475,6,6,0 1 2 1 2 2 2 1 1
+LOW_POWER,30,9,2.0,0.0,0.0,0.0,9,9,2 2 2 2 2 2 2 2 2
+LOW_POWER,60,9,2.0,0.0,0.0,0.0,9,9,2 2 2 2 2 2 2 2 2
+LOW_LATENCY,10,9,2.0,0.0,0.0,0.0,9,9,2 2 2 2 2 2 2 2 2
+LOW_LATENCY,30,9,2.0,0.0,0.0,0.0,9,9,2 2 2 2 2 2 2 2 2
+LOW_LATENCY,60,9,2.0,0.0,0.0,0.0,9,9,2 2 2 2 2 2 2 2 2
